@@ -1,12 +1,22 @@
 package httpapi
 
 import (
+	"context"
 	"net/http"
 	"strconv"
 
 	"shop/internal/session"
 	"shop/internal/store"
 )
+
+type ctxKey int
+
+const userKey ctxKey = 1
+
+type currentUser struct {
+	ID    int64
+	Email string
+}
 
 type Server struct {
 	db       *store.DB
@@ -30,12 +40,53 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("GET /debug/kv/{key}", s.debugGet)
 
 	mux.HandleFunc("POST /register", s.register)
+	mux.HandleFunc("POST /login", s.login)
+	mux.HandleFunc("POST /logout", s.logout)
+
+	mux.HandleFunc("GET /me", s.auth(s.me))
 
 	return logRequests(mux)
 }
 
 func (s *Server) health(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+}
+
+// auth wraps handler: firstly the session and then the handler
+func (s *Server) auth(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		user, err := s.userFromCookie(r)
+
+		if err != nil {
+			writeError(w, http.StatusUnauthorized, "нужен вход")
+			return
+		}
+
+		_context := context.WithValue(r.Context(), userKey, user)
+		next(w, r.WithContext(_context))
+	}
+}
+
+func (s *Server) userFromCookie(r *http.Request) (currentUser, error) {
+	c, err := r.Cookie("session")
+
+	if err != nil || c.Value == "" {
+		return currentUser{}, session.ErrNotFound
+	}
+
+	u, err := s.sessions.Get(r.Context(), c.Value)
+
+	if err != nil {
+		return currentUser{}, err
+	}
+
+	return currentUser{ID: u.ID, Email: u.Email}, nil
+}
+
+func current(_context context.Context) currentUser {
+	u, _ := _context.Value(userKey).(currentUser)
+
+	return u
 }
 
 func pathInt(r *http.Request, name string) (int64, error) {
