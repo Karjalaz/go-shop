@@ -31,19 +31,29 @@ func New(db *store.DB, sessions *session.Store, origin string) *Server {
 func (s *Server) Routes() http.Handler {
 	mux := http.NewServeMux()
 
+	// health
 	mux.HandleFunc("GET /health", s.health)
+
+	// products
 	mux.HandleFunc("GET /products", s.listProducts)
 	mux.HandleFunc("GET /products/{id}", s.getProduct)
 	mux.HandleFunc("POST /products", s.createProduct)
 
+	// debug
 	mux.HandleFunc("POST /debug/kv", s.debugSet)
 	mux.HandleFunc("GET /debug/kv/{key}", s.debugGet)
 
+	// auth
 	mux.HandleFunc("POST /register", s.register)
 	mux.HandleFunc("POST /login", s.login)
 	mux.HandleFunc("POST /logout", s.logout)
-
 	mux.HandleFunc("GET /me", s.auth(s.me))
+
+	// cart
+	mux.HandleFunc("GET /cart", s.auth(s.getCart))
+	mux.HandleFunc("POST /cart", s.auth(s.addCart))
+	mux.HandleFunc("PATCH /cart/{productID}", s.auth(s.patchCart))
+	mux.HandleFunc("DELETE /cart/{productID}", s.auth(s.deleteCart))
 
 	return logRequests(mux)
 }
