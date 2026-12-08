@@ -29,6 +29,8 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("POST /debug/kv", s.debugSet)
 	mux.HandleFunc("GET /debug/kv/{key}", s.debugGet)
 
+	mux.HandleFunc("POST /register", s.register)
+
 	return logRequests(mux)
 }
 
