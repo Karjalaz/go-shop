@@ -39,10 +39,6 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("GET /products/{id}", s.getProduct)
 	mux.HandleFunc("POST /products", s.createProduct)
 
-	// debug
-	mux.HandleFunc("POST /debug/kv", s.debugSet)
-	mux.HandleFunc("GET /debug/kv/{key}", s.debugGet)
-
 	// auth
 	mux.HandleFunc("POST /register", s.register)
 	mux.HandleFunc("POST /login", s.login)
@@ -54,6 +50,10 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("POST /cart", s.auth(s.addCart))
 	mux.HandleFunc("PATCH /cart/{productID}", s.auth(s.patchCart))
 	mux.HandleFunc("DELETE /cart/{productID}", s.auth(s.deleteCart))
+
+	// orders
+	mux.HandleFunc("POST /orders", s.auth(s.createOrder))
+	mux.HandleFunc("GET /orders", s.auth(s.listOrders))
 
 	return logRequests(mux)
 }
