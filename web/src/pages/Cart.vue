@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { getCart, removeFromCart, setCartQuantity } from "../services/cart";
-import { createOrder, ORDERS_ENABLED } from "../services/orders";
+import { createOrder } from "../services/orders";
 import { rub } from "../money";
 import { useFeedback } from "../composables/useFeedback";
 import type { CartItem } from "../types";
@@ -60,11 +60,10 @@ function setQuantity(item: CartItem, quantity: number) {
 }
 
 async function checkout() {
-  if (!ORDERS_ENABLED || pending.value || !loaded.value || !items.value.length) return;
+  if (pending.value || !loaded.value || !items.value.length) return;
   pending.value = true;
   reset();
   try {
-    // Сейчас createOrder — заглушка. Подключение API описано в services/orders.ts.
     const order = await createOrder();
     await router.push({ path: "/orders", query: { created: String(order.id) } });
   } catch (cause) {
@@ -123,15 +122,11 @@ onMounted(load);
         <button
           class="button button--primary button--full"
           type="button"
-          :disabled="pending || !ORDERS_ENABLED"
-          :aria-describedby="!ORDERS_ENABLED ? 'checkout-unavailable' : undefined"
+          :disabled="pending"
           @click="checkout"
         >
           {{ pending ? "Подождите…" : "Оформить заказ" }}
         </button>
-        <p v-if="!ORDERS_ENABLED" id="checkout-unavailable" class="field-hint">
-          Оформление заказов скоро появится. Пока можно выбирать товары и сохранять их в корзине.
-        </p>
         <p class="field-hint">
           Сумма рассчитана по текущим ценам. При оформлении магазин проверит стоимость и наличие.
         </p>

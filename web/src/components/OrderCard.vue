@@ -24,9 +24,9 @@ function when(value: string): string {
     <ul class="order-items">
       <li v-for="(item, index) in order.items" :key="index">
         <div>
-          {{ item.title }} <span class="muted">× {{ item.qty }}</span>
+          {{ item.title }} <span class="muted">× {{ item.quantity }}</span>
         </div>
-        <div>{{ rub(item.price * item.qty) }}</div>
+        <div>{{ rub(item.price * item.quantity) }}</div>
       </li>
     </ul>
   </article>

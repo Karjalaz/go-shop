@@ -19,12 +19,11 @@ export interface CartItem {
   quantity: number;
 }
 
-// Контракт заказов из этапа 11 ТЗ. После реализации API сверить JSON-поля.
 export interface OrderItem {
   product_id: number;
   title: string;
   price: number;
-  qty: number;
+  quantity: number;
 }
 
 export interface Order {
