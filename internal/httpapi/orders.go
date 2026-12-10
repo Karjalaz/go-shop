@@ -19,7 +19,7 @@ func (s *Server) createOrder(w http.ResponseWriter, r *http.Request) {
 		return
 	case err != nil:
 		log.Printf("order: %v", err)
-		writeError(w, http.StatusInternalServerError, "внутрення ошибка")
+		writeError(w, http.StatusInternalServerError, "внутренняя ошибка")
 		return
 	}
 
