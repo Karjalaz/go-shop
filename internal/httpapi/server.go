@@ -55,7 +55,7 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("POST /orders", s.auth(s.createOrder))
 	mux.HandleFunc("GET /orders", s.auth(s.listOrders))
 
-	return logRequests(mux)
+	return logRequests(s.cors(mux))
 }
 
 func (s *Server) health(w http.ResponseWriter, r *http.Request) {
